@@ -15,6 +15,7 @@ export default function TransactionModal({ open, initialData, onClose, onSave })
     description: '',
   });
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -38,6 +39,7 @@ export default function TransactionModal({ open, initialData, onClose, onSave })
       });
     }
     setErrors({});
+    setIsSubmitting(false);
   }, [open, initialData]);
 
   useEffect(() => {
@@ -90,17 +92,25 @@ export default function TransactionModal({ open, initialData, onClose, onSave })
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!validate()) return;
-    onSave({
-      title: form.title.trim(),
-      amount: Number(form.amount),
-      type: form.type,
-      category: form.category,
-      date: form.date,
-      description: form.description.trim(),
-    });
+    try {
+      setIsSubmitting(true);
+      await onSave({
+        title: form.title.trim(),
+        amount: Number(form.amount),
+        type: form.type,
+        category: form.category,
+        date: form.date,
+        description: form.description.trim(),
+      });
+    } catch {
+      // onSave or caller handles error
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -263,15 +273,17 @@ export default function TransactionModal({ open, initialData, onClose, onSave })
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary focus-ring h-9 px-4 text-[13px]"
+              disabled={isSubmitting}
+              className="btn-secondary focus-ring h-9 px-4 text-[13px] disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="btn-primary focus-ring h-9 px-4 text-[13px]"
+              disabled={isSubmitting}
+              className="btn-primary focus-ring h-9 px-4 text-[13px] disabled:opacity-50"
             >
-              {isEditing ? 'Save changes' : 'Add transaction'}
+              {isSubmitting ? 'Saving...' : isEditing ? 'Save changes' : 'Add transaction'}
             </button>
           </div>
         </form>

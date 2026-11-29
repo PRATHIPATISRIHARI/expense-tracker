@@ -5,7 +5,7 @@ import { CURRENCIES } from '../utils/constants';
 import { useFinance } from '../context/FinanceContext';
 
 export default function SettingsPage() {
-  const { settings, updateSettings, resetDemoData } = useFinance();
+  const { settings, updateSettings, refreshData } = useFinance();
 
   const [fullName, setFullName] = useState(settings.fullName);
   const [email, setEmail] = useState(settings.email);
@@ -205,34 +205,25 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      {/* Data Reset */}
+      {/* Backend Sync */}
       <section className="surface-card flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
         <div>
           <h3 className="text-[15px] font-medium text-[var(--text-primary)]">
-            Restore sample ledger
+            Synchronize with backend
           </h3>
           <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
-            Reset transactions, budgets, and preferences back to the initial SpendWise sample data.
+            Refresh live transactions, category allocations, and monthly trends directly from the Spring Boot server.
           </p>
         </div>
         <button
           type="button"
-          onClick={() => setResetDialogOpen(true)}
+          onClick={() => refreshData()}
           className="btn-secondary focus-ring inline-flex h-9 shrink-0 items-center gap-2 px-4 text-[13px]"
         >
           <RotateCcw size={15} strokeWidth={1.5} />
-          <span>Reset sample data</span>
+          <span>Sync from server</span>
         </button>
       </section>
-
-      <ConfirmDialog
-        open={resetDialogOpen}
-        title="Restore sample ledger"
-        message="This will replace your current transactions, budgets, and settings in localStorage with the original sample dataset."
-        confirmLabel="Restore sample data"
-        onConfirm={handleReset}
-        onCancel={() => setResetDialogOpen(false)}
-      />
     </div>
   );
 }

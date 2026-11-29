@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Pencil, Receipt, Search, Trash2, X } from 'lucide-react';
+import { Download, Pencil, Receipt, Search, Trash2, X } from 'lucide-react';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import EmptyState from '../components/common/EmptyState';
 import { ALL_CATEGORIES, getCategoryColor } from '../utils/constants';
 import { useFinance } from '../context/FinanceContext';
 import { formatCurrency, formatDate } from '../utils/formatters';
+import { exportTransactionsToCsv } from '../utils/csvExport';
 
 export default function TransactionsPage({ onNewTransaction, onEditTransaction }) {
   const { transactions, settings, deleteTransaction } = useFinance();
@@ -178,16 +179,29 @@ export default function TransactionsPage({ onNewTransaction, onEditTransaction }
             </span>
           </div>
 
-          {hasActiveFilters && filtered.length > 0 && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="focus-ring inline-flex items-center gap-1 rounded px-2 py-1 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              <X size={14} strokeWidth={1.5} />
-              <span>Clear filters</span>
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {filtered.length > 0 && (
+              <button
+                type="button"
+                onClick={() => exportTransactionsToCsv(filtered)}
+                className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-card)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
+                title="Export filtered records as CSV"
+              >
+                <Download size={13} strokeWidth={1.5} />
+                <span>Export CSV</span>
+              </button>
+            )}
+            {hasActiveFilters && filtered.length > 0 && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="focus-ring inline-flex items-center gap-1 rounded px-2 py-1 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors"
+              >
+                <X size={14} strokeWidth={1.5} />
+                <span>Clear filters</span>
+              </button>
+            )}
+          </div>
         </div>
       </section>
 

@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   BarChart3,
   LayoutDashboard,
+  LogOut,
   Menu,
   Plus,
   Settings,
@@ -10,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
+import { useAuth } from '../../context/AuthContext';
 import { formatMonthLabel } from '../../utils/formatters';
 
 const PRIMARY_NAV = [
@@ -58,6 +60,7 @@ export default function AppShell({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { settings, selectedMonth, setSelectedMonth, availableMonths } = useFinance();
+  const { currentUser, logout } = useAuth();
 
   const handleSelectNav = (pageId) => {
     onNavigate(pageId);
@@ -127,15 +130,23 @@ export default function AppShell({
 
       <div className="border-t border-[var(--border-hairline)] pt-4">
         <div className="flex items-center justify-between px-2">
-          <div className="min-w-0">
+          <div className="min-w-0 pr-2">
             <div className="truncate text-[13px] font-medium text-[var(--text-primary)]">
-              {settings.fullName}
+              {currentUser?.fullName || settings.fullName}
             </div>
-            <div className="mt-0.5 flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              <span className="font-mono-num">{settings.currency} ledger</span>
+            <div className="truncate text-[11px] text-[var(--text-muted)]">
+              {currentUser?.email || `${settings.currency} ledger`}
             </div>
           </div>
+          <button
+            type="button"
+            onClick={logout}
+            title="Sign out"
+            aria-label="Sign out"
+            className="focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--negative)] transition-colors"
+          >
+            <LogOut size={16} strokeWidth={1.5} />
+          </button>
         </div>
       </div>
     </div>

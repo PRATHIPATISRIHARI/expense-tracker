@@ -2,11 +2,14 @@ import { useState } from 'react';
 import AppShell from './components/layout/AppShell';
 import TransactionModal from './components/ExpenseForm';
 import { FinanceProvider, useFinance } from './context/FinanceContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import AuthPage from './pages/AuthPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import BudgetsPage from './pages/BudgetsPage';
 import DashboardPage from './pages/DashboardPage';
 import SettingsPage from './pages/SettingsPage';
 import TransactionsPage from './pages/TransactionsPage';
+import { AlertCircle, RefreshCw, Loader2 } from 'lucide-react';
 
 const PAGE_TITLES = {
   dashboard: 'Dashboard',
@@ -17,11 +20,24 @@ const PAGE_TITLES = {
 };
 
 function SpendWiseApp() {
+  const { isAuthenticated, isInitializing } = useAuth();
   const [activePage, setActivePage] = useState('dashboard');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
 
-  const { addTransaction, updateTransaction } = useFinance();
+  const { addTransaction, updateTransaction, error, refreshData } = useFinance();
+
+  if (isInitializing) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] text-[var(--text-muted)]">
+        <Loader2 size={24} className="animate-spin text-[var(--accent)]" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <AuthPage />;
+  }
 
   const openNewModal = () => {
     setEditingTx(null);
@@ -38,13 +54,17 @@ function SpendWiseApp() {
     setEditingTx(null);
   };
 
-  const handleSaveTransaction = (payload) => {
-    if (editingTx?.id) {
-      updateTransaction(editingTx.id, payload);
-    } else {
-      addTransaction(payload);
+  const handleSaveTransaction = async (payload) => {
+    try {
+      if (editingTx?.id) {
+        await updateTransaction(editingTx.id, payload);
+      } else {
+        await addTransaction(payload);
+      }
+      closeModal();
+    } catch {
+      // Error message is stored and presented cleanly via context
     }
-    closeModal();
   };
 
   return (
@@ -56,6 +76,26 @@ function SpendWiseApp() {
         pageTitle={PAGE_TITLES[activePage] || 'Dashboard'}
         showMonthSelector={activePage !== 'transactions' && activePage !== 'settings'}
       >
+        {error && (
+          <div
+            role="alert"
+            className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[var(--negative)]/30 bg-[var(--negative-soft)] px-4 py-3 text-[13px] text-[var(--negative)]"
+          >
+            <div className="flex items-center gap-2.5">
+              <AlertCircle size={16} strokeWidth={1.5} className="shrink-0" />
+              <span>{error}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => refreshData()}
+              className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[12px] font-medium text-[var(--negative)] hover:bg-[var(--negative)]/10 transition-colors"
+            >
+              <RefreshCw size={12} strokeWidth={1.5} />
+              <span>Retry</span>
+            </button>
+          </div>
+        )}
+
         {activePage === 'dashboard' && (
           <DashboardPage
             onNavigate={setActivePage}
@@ -88,8 +128,10 @@ function SpendWiseApp() {
 
 export default function App() {
   return (
-    <FinanceProvider>
-      <SpendWiseApp />
-    </FinanceProvider>
+    <AuthProvider>
+      <FinanceProvider>
+        <SpendWiseApp />
+      </FinanceProvider>
+    </AuthProvider>
   );
 }

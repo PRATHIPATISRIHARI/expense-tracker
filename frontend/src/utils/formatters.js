@@ -4,7 +4,7 @@ export function getCurrencyConfig(currencyCode) {
   return CURRENCIES.find((c) => c.code === currencyCode) || CURRENCIES[0];
 }
 
-export function formatCurrency(amount, currencyCode = 'USD', options = {}) {
+export function formatCurrency(amount, currencyCode = 'INR', options = {}) {
   const { showSign = false } = options;
   const config = getCurrencyConfig(currencyCode);
   const numeric = Number.isFinite(Number(amount)) ? Number(amount) : 0;
@@ -22,7 +22,7 @@ export function formatCurrency(amount, currencyCode = 'USD', options = {}) {
   return formatted;
 }
 
-export function formatCompactCurrency(amount, currencyCode = 'USD') {
+export function formatCompactCurrency(amount, currencyCode = 'INR') {
   const config = getCurrencyConfig(currencyCode);
   const numeric = Number.isFinite(Number(amount)) ? Number(amount) : 0;
   return new Intl.NumberFormat(config.locale, {
