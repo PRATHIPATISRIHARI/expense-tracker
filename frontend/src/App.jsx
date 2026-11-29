@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AppShell from './components/layout/AppShell';
 import TransactionModal from './components/ExpenseForm';
 import { FinanceProvider, useFinance } from './context/FinanceContext';
@@ -20,10 +20,17 @@ const PAGE_TITLES = {
 };
 
 function SpendWiseApp() {
-  const { isAuthenticated, isInitializing } = useAuth();
+  const { isAuthenticated, isInitializing, currentUser } = useAuth();
   const [activePage, setActivePage] = useState('dashboard');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
+
+  // Reset to dashboard on login switch
+  useEffect(() => {
+    if (isAuthenticated) {
+      setActivePage('dashboard');
+    }
+  }, [currentUser?.id, isAuthenticated]);
 
   const { addTransaction, updateTransaction, error, refreshData } = useFinance();
 

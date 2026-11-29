@@ -7,7 +7,7 @@ export default function StatCard({ label, value, comparison, comparisonTone = 'm
         : 'text-[var(--text-muted)]';
 
   return (
-    <div className="surface-card flex flex-col justify-between p-5 min-h-[124px]">
+    <div className="surface-card flex flex-col justify-between p-5 min-h-[136px]">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[13px] font-normal text-[var(--text-secondary)]">{label}</span>
         {highlight && (
@@ -18,11 +18,11 @@ export default function StatCard({ label, value, comparison, comparisonTone = 'm
         )}
       </div>
 
-      <div className="mt-3 text-[28px] leading-none font-medium break-words text-[var(--text-primary)] tabular-nums">
+      <div className="my-auto pt-2 pb-1 text-[28px] leading-none font-medium break-words text-[var(--text-primary)] tabular-nums">
         {value}
       </div>
 
-      <div className={`mt-3 text-[12px] leading-4 ${toneColor} tabular-nums`}>
+      <div className={`text-[12px] leading-4 min-h-[32px] flex items-center ${toneColor} tabular-nums`}>
         {comparison}
       </div>
     </div>

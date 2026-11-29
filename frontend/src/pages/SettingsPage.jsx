@@ -120,22 +120,22 @@ export default function SettingsPage() {
                 <p className="mt-1 text-[12px] text-[var(--negative)]">{errors.email}</p>
               )}
             </div>
-          </div>
 
-          <div className="sm:max-w-xs">
-            <label
-              htmlFor="settings-role"
-              className="mb-1.5 block text-[13px] font-medium text-[var(--text-secondary)]"
-            >
-              Title or role
-            </label>
-            <input
-              id="settings-role"
-              type="text"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="control-input h-10 w-full px-3 text-[14px]"
-            />
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="settings-role"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--text-secondary)]"
+              >
+                Title or role
+              </label>
+              <input
+                id="settings-role"
+                type="text"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="control-input h-10 w-full px-3 text-[14px]"
+              />
+            </div>
           </div>
 
           <div className="mt-2 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4">
