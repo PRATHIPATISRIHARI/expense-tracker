@@ -27,6 +27,10 @@ public class DataLoader {
     ) {
         return args -> {
             User demoUser = userRepository.findByEmailIgnoreCase("demo@spendwise.local")
+                    .map(existing -> {
+                        existing.setPasswordHash(passwordEncoder.encode("demo123"));
+                        return userRepository.save(existing);
+                    })
                     .orElseGet(() -> userRepository.save(new User(
                             "demo@spendwise.local",
                             passwordEncoder.encode("demo123"),
