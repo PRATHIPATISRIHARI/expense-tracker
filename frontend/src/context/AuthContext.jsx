@@ -69,6 +69,18 @@ export function AuthProvider({ children }) {
     setAuthError(null);
   }, []);
 
+  const updateCurrentUser = useCallback((updatedFields) => {
+    setCurrentUser((prev) => {
+      const next = { ...prev, ...updatedFields };
+      try {
+        localStorage.setItem('spendwise_user_profile', JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -80,6 +92,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        updateCurrentUser,
       }}
     >
       {children}

@@ -3,22 +3,28 @@ import { RotateCcw } from 'lucide-react';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import { CURRENCIES } from '../utils/constants';
 import { useFinance } from '../context/FinanceContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function SettingsPage() {
   const { settings, updateSettings, refreshData } = useFinance();
+  const { currentUser, updateCurrentUser } = useAuth();
 
-  const [fullName, setFullName] = useState(settings.fullName);
-  const [email, setEmail] = useState(settings.email);
-  const [role, setRole] = useState(settings.role);
+  const [fullName, setFullName] = useState(() => currentUser?.fullName || settings.fullName);
+  const [email, setEmail] = useState(() => currentUser?.email || settings.email);
+  const [role, setRole] = useState(settings.role || 'Product Designer');
   const [errors, setErrors] = useState({});
   const [savedNotice, setSavedNotice] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
 
   useEffect(() => {
-    setFullName(settings.fullName);
-    setEmail(settings.email);
-    setRole(settings.role);
-  }, [settings.fullName, settings.email, settings.role]);
+    if (currentUser?.fullName) setFullName(currentUser.fullName);
+    else if (settings.fullName) setFullName(settings.fullName);
+
+    if (currentUser?.email) setEmail(currentUser.email);
+    else if (settings.email) setEmail(settings.email);
+
+    if (settings.role) setRole(settings.role);
+  }, [currentUser?.fullName, currentUser?.email, settings.fullName, settings.email, settings.role]);
 
   const handleProfileSave = (e) => {
     e.preventDefault();
@@ -37,6 +43,12 @@ export default function SettingsPage() {
       email: email.trim(),
       role: role.trim() || 'Account holder',
     });
+
+    updateCurrentUser({
+      fullName: fullName.trim(),
+      email: email.trim(),
+    });
+
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2000);
   };
