@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import ConnectionGate from './components/ConnectionGate';
+import ConnectionGate from './components/common/ConnectionGate';
 import AppShell from './components/layout/AppShell';
 import TransactionModal from './components/ExpenseForm';
 import { FinanceProvider, useFinance } from './context/FinanceContext';

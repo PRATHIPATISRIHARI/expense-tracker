@@ -1,5 +1,5 @@
 import { Loader2, RefreshCw, WifiOff } from 'lucide-react';
-import useBackendHealth from '../hooks/useBackendHealth';
+import useBackendHealth from '../../hooks/useBackendHealth';
 
 /**
  * Wraps the entire app. While the Render Free backend is cold-starting,
