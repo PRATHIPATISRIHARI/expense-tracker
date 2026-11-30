@@ -30,6 +30,32 @@ export function setStoredToken(token) {
   }
 }
 
+/** Helper to perform a fetch with timeout */
+function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  const config = { ...options, signal: controller.signal };
+  return fetch(url, config)
+    .finally(() => clearTimeout(id));
+}
+
+/** Health‑check endpoint used by the connection gate */
+export async function checkBackendHealth() {
+  // Render free services expose a simple /health or /.well-known/health check – we’ll use /health.
+  const healthUrl = `${BASE_URL}/health`;
+  try {
+    const resp = await fetchWithTimeout(healthUrl, { method: 'GET' }, 15000);
+    if (!resp.ok) {
+      throw new Error(`Health check failed with ${resp.status}`);
+    }
+    // Expect JSON { status: 'ok' } but we ignore payload.
+    return true;
+  } catch (err) {
+    // Any network error or abort means backend not ready.
+    return false;
+  }
+}
+
 export async function request(endpoint, options = {}) {
   const url = `${BASE_URL}${endpoint}`;
   const token = getStoredToken();
@@ -53,10 +79,11 @@ export async function request(endpoint, options = {}) {
 
   let response;
   try {
-    response = await fetch(url, config);
+    // Use a reasonable default timeout for every request.
+    response = await fetchWithTimeout(url, config, 12000);
   } catch (networkErr) {
     if (networkErr.name === 'AbortError') {
-      throw networkErr; // Rethrow native AbortError so cancellation is recognized
+      throw networkErr; // Propagate abort so higher layers can treat as timeout.
     }
     throw new ApiError(
       'Unable to connect to the SpendWise server. Please ensure the backend is running at ' + BASE_URL,

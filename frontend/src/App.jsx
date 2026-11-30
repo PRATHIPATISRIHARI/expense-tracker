@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ConnectionGate from './components/ConnectionGate';
 import AppShell from './components/layout/AppShell';
 import TransactionModal from './components/ExpenseForm';
 import { FinanceProvider, useFinance } from './context/FinanceContext';
@@ -133,12 +134,22 @@ function SpendWiseApp() {
   );
 }
 
+/**
+ * Root App component.
+ *
+ * ConnectionGate sits OUTSIDE AuthProvider and FinanceProvider.
+ * This ensures no context provider fires any API request until
+ * the backend health check succeeds — preventing the "Forbidden"
+ * and network errors you see when Render Free is cold-starting.
+ */
 export default function App() {
   return (
-    <AuthProvider>
-      <FinanceProvider>
-        <SpendWiseApp />
-      </FinanceProvider>
-    </AuthProvider>
+    <ConnectionGate>
+      <AuthProvider>
+        <FinanceProvider>
+          <SpendWiseApp />
+        </FinanceProvider>
+      </AuthProvider>
+    </ConnectionGate>
   );
 }
